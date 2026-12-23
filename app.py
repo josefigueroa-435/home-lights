@@ -72,7 +72,7 @@ class LightRow:
         ctl.grid(row=0, column=1, sticky="we")
         self.switch = Switch(ctl, command=lambda v: app.mesh.set_power(self.id, v))
         self.switch.pack(side="left", padx=(0, 14))
-        self.v_bright = tk.DoubleVar(value=lt.brightness)
+        self.v_bright = tk.DoubleVar(value=lt.brightness if lt.brightness > 0 else 100)
         self.s_bright = ttk.Scale(ctl, from_=1, to=100, variable=self.v_bright, length=170,
                                   command=lambda _v: app.debounce(("b", self.id), self._send_bright))
         if lt.caps.get("brightness", True):
@@ -123,7 +123,7 @@ class LightRow:
         if self.s_bright not in self.app.dragging and lt.on:
             self.v_bright.set(max(1, lt.brightness))
         if self.lbl_bright is not None:
-            self.lbl_bright.configure(text=f"{round(self.v_bright.get())} %")
+            self.lbl_bright.configure(text=f"{round(self.v_bright.get())} %" if lt.on else "off")
         if self.s_temp is not None and self.s_temp not in self.app.dragging and lt.temp is not None:
             self.v_temp.set(lt.temp)
         if self.swatch is not None:
@@ -526,10 +526,10 @@ class App:
             ids = [lt.id for lt in members]
 
             def room_right(h, ids=ids):
-                ttk.Button(h, text="Off", style="Link.TButton",
+                ttk.Button(h, text="All off", style="Link.TButton", width=7,
                            command=lambda: [m.set_power(i, False) for i in ids]).pack(side="right")
-                ttk.Button(h, text="On", style="Link.TButton",
-                           command=lambda: [m.set_power(i, True) for i in ids]).pack(side="right", padx=6)
+                ttk.Button(h, text="All on", style="Link.TButton", width=7,
+                           command=lambda: [m.set_power(i, True) for i in ids]).pack(side="right", padx=4)
             c = card(self.body, room if len(groups) > 1 or room not in ("Lights", "Other") else "Your lights",
                      right=room_right)
             for lt in members:
