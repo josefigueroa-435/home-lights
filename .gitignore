@@ -1,0 +1,6 @@
+data/
+__pycache__/
+*.pyc
+.update_backup/
+dist/
+*.log
